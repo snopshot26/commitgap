@@ -49,6 +49,8 @@ npm run lab -- --adapter ./examples/reader.mjs --check
 
 Export `async function createReader({client, strategy})` returning an object whose async `poll()` returns an array of safe integer IDs. The connected `pg` client targets a schema with `events(id)`, `receipts(id)` and `checkpoint(singleton, last_id)` initialized to `(true, 40)`. The strategy is `custom`. The adapter runs alone across all four cases.
 
+For a queue that removes rows on read, run `npm run lab -- --adapter ./examples/dequeue.mjs --check`. The [dequeue adapter](examples/dequeue.mjs) returns IDs claimed by `DELETE … RETURNING`. CommitGap compares these against the IDs committed by the two producers. An empty queue alone cannot tell you whether a consumer delivered anything.
+
 For CI, `--check` exits 1 on missing, duplicate or unexpected IDs. The built-in matrix intentionally triggers this. Execution errors exit 2.
 
 ## How to verify the replay

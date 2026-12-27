@@ -48,3 +48,16 @@ test('sparse adapter results cannot masquerade as legitimate deliveries', async 
   const path = fileURLToPath(new URL('./fixtures/invalid.mjs',import.meta.url));
   await assert.rejects(runLab(path), /array of integer IDs/);
 });
+
+test('dequeue and silent discard have different verdicts even when both empty the table', async () => {
+  for (const [adapter, discard] of [['../examples/dequeue.mjs', false], ['./fixtures/drop.mjs', true]]) {
+    const {runs} = await runLab(fileURLToPath(new URL(adapter, import.meta.url)));
+    assert.equal(runs.length, 4);
+    for (const run of runs) {
+      const expected = run.outcome === 'commit' ? [41, 42] : [42];
+      assert.deepEqual(run.committed, expected);
+      assert.deepEqual(run.unexpected, []);
+      assert.deepEqual(run.missing, discard ? expected : []);
+    }
+  }
+});

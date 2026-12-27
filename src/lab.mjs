@@ -59,7 +59,9 @@ export async function experiment(config, {strategy, restart, outcome, adapter}, 
     await a.query(outcome === 'commit' ? 'COMMIT' : 'ROLLBACK');
     log('A',(outcome === 'commit' ? 'Commit ' : 'Roll back ')+late,[late]);
     await poll(2);
-    const committed = (await b.query('SELECT id FROM events ORDER BY id')).rows.map(r => r.id);
+    // A dequeue reader can remove messages as it claims them. The producer's
+    // acknowledged writes, not the remaining rows, define expected delivery.
+    const committed = outcome === 'commit' ? [late, early] : [early];
     return {strategy,restart,outcome,events,committed,delivered,...compare(committed,delivered)};
   } finally {
     try {
