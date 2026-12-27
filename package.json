@@ -1,0 +1,14 @@
+{
+  "name": "commitgap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reproduce out-of-order PostgreSQL commits across real worker restarts.",
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lab": "node src/cli.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {"pg": "8.23.1"}
+}

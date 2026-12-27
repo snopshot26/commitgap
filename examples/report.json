@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "strategy": "cursor",
+      "restart": false,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [
+        41
+      ],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "cursor",
+      "restart": true,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [
+        41
+      ],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "cursor",
+      "restart": false,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "cursor",
+      "restart": true,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "memory",
+      "restart": false,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": [
+            41
+          ]
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42,
+        41
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "memory",
+      "restart": true,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [
+        41
+      ],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "memory",
+      "restart": false,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "memory",
+      "restart": true,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "ledger",
+      "restart": false,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": [
+            41
+          ]
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42,
+        41
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "ledger",
+      "restart": true,
+      "outcome": "commit",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Commit 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": [
+            41
+          ]
+        }
+      ],
+      "committed": [
+        41,
+        42
+      ],
+      "delivered": [
+        42,
+        41
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "ledger",
+      "restart": false,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Keep running",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    },
+    {
+      "strategy": "ledger",
+      "restart": true,
+      "outcome": "rollback",
+      "events": [
+        {
+          "lane": "A",
+          "message": "Insert 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "B",
+          "message": "Commit 42",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 1",
+          "ids": [
+            42
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Restart",
+          "ids": []
+        },
+        {
+          "lane": "A",
+          "message": "Roll back 41",
+          "ids": [
+            41
+          ]
+        },
+        {
+          "lane": "reader",
+          "message": "Poll 2",
+          "ids": []
+        }
+      ],
+      "committed": [
+        42
+      ],
+      "delivered": [
+        42
+      ],
+      "missing": [],
+      "duplicates": [],
+      "unexpected": []
+    }
+  ]
+}

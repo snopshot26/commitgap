@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CommitGap · PostgreSQL replay</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--surface:#10192b;--edge:#29354e;--text:#f1f5ff;--muted:#adbad2;--mint:#6ef5c4;--coral:#ff876f;--purple:#afadff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:auto;padding:22px 0 36px}
+header,footer,.bar,.controls,.playback,.options,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.bar,.controls{justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid var(--edge)}
+.brand{font-size:21px;letter-spacing:-1px;font-weight:760}
+.logo{width:26px;display:grid;gap:4px}
+.logo:before,.logo:after{content:"";height:6px;width:19px;border-radius:2px;background:var(--mint)}
+.logo:after{margin-left:7px;background:var(--purple)}
+small,.number,.term,.eyebrow,.lanes,.tag{font:600 12px/1.5 var(--mono);color:var(--muted)}
+.eyebrow,.lanes,.term{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.tag{display:flex;align-items:center;gap:9px}
+.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,3.25vw,42px);line-height:1.13;letter-spacing:-.045em;margin:28px 0 10px}
+h2{font-size:18px;letter-spacing:-.025em}
+p,footer{color:var(--muted)}
+button,a{touch-action:manipulation}
+button{cursor:pointer;border:1px solid var(--edge);border-radius:7px;padding:8px 12px;color:var(--text);background:#182338;font:inherit;font-size:14px;font-weight:550}
+button:hover:enabled{border-color:var(--purple);background:#243150}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-offset:2px;z-index:1}
+.controls{padding:22px 0 16px;gap:14px}
+.options{margin-top:6px;gap:2px;padding:3px;border-radius:10px;background:#111b2f;border:1px solid var(--edge)}
+.options button{background:transparent;border-color:transparent;color:var(--muted);padding:6px 14px}
+.options button[aria-pressed=true],#play{color:#091727;background:var(--mint)}
+#play:hover:enabled{background:#a1ffdf}
+.board{display:grid;grid-template-columns:1.22fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--edge);padding:20px;border-radius:15px;min-width:0}
+.playback{gap:6px}
+#play{min-width:86px}
+#position{margin-left:auto;color:var(--mint)}
+.lanes,.event{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr));gap:6px;align-items:center;text-align:center}
+.lanes{margin:20px 0 6px}
+.event{padding:3px 0;width:100%;background:transparent;border-color:transparent;position:relative}
+.node{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:47px;padding:4px;border-radius:6px;color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);border:1px solid transparent;overflow-wrap:anywhere;white-space:normal;line-height:1.3;font-size:13px}
+.event[aria-current=step] .node{border-color:var(--tone)}
+.event[aria-current=step] .number{color:var(--text)}
+.event.future .node{background:#182237;color:#95a3bf}
+.node b{font:600 12px/1.3 var(--mono)}
+.rail{background:linear-gradient(var(--edge),var(--edge)) center/1px 100% no-repeat;align-self:stretch}
+.a{--tone:var(--purple);color:var(--purple)}
+.b{--tone:#8dc9ff;color:#8dc9ff}
+.reader{--tone:var(--mint);color:var(--mint)}
+#caption{border-top:1px solid var(--edge);margin-top:12px;padding-top:12px;font-size:14px;min-height:55px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.card{text-align:left;padding:12px;background:var(--bg);border-radius:10px;display:flex;flex-direction:column;align-items:stretch;overflow-wrap:anywhere}
+.card[aria-pressed=true]{border-color:var(--mint)}
+.card strong{font-size:16px}
+.status{color:var(--mint);font:600 13px/1.45 var(--mono);margin-top:4px}
+.warn{color:var(--coral)}
+.list{display:block;margin-top:10px}
+.term{display:block;margin-top:8px}
+.value{display:block;font:500 14px/1.4 var(--mono)}
+#note{font-size:14px}
+.matrix{margin:20px 0;padding:18px 20px}
+.grid{display:grid;grid-template-columns:minmax(125px,.85fr) repeat(2,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:14px}
+.grid>*{min-width:0;overflow-wrap:anywhere;text-align:left}
+.label{align-self:center}
+.label small{display:block;font-weight:400}
+.cell{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font:13px/1.45 var(--mono)}
+.cell[aria-pressed=true]{border-color:var(--mint)}
+.cell .status{margin:0}
+footer{font-size:13px}
+a{color:var(--mint)}
+@media(max-width:940px){.board{grid-template-columns:1fr}.controls{justify-content:flex-start}.options button{padding:6px 10px}}
+@media(max-width:600px){.panel{padding:13px}.controls{gap:10px}.tag{font-size:10px}.playback button{padding:7px 9px}.grid{grid-template-columns:1fr 1fr}.grid>.eyebrow:first-child{display:none}.label{grid-column:1/-1;margin-top:8px}.label small{display:inline;margin-left:10px}.lanes,.event{grid-template-columns:19px repeat(3,minmax(0,1fr));gap:3px}.node{font-size:12px}.card{padding:9px}.lanes{font-size:10px}.options button{padding:6px 8px}.bar small{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"></span>CommitGap</div><span class="tag">PostgreSQL · Offline replay</span></header>
+<h1>42 commits first. What happens to 41?</h1>
+<p>Session A holds an open transaction. Session B commits the next ID before the reader’s first poll.</p>
+<div class="controls">
+<div><div class="eyebrow">Reader strategy</div><div class="options" role="group" aria-label="Reader strategy" id="strategy"></div></div>
+<div><div class="eyebrow">Between polls</div><div class="options" role="group" aria-label="Between polls" id="restart"></div></div>
+<div><div class="eyebrow">Session A</div><div class="options" role="group" aria-label="Session A" id="outcome"></div></div>
+</div>
+<div class="board">
+<section class="panel" aria-label="Event replay">
+<div class="playback">
+<button id="play">Replay</button>
+<button id="back" aria-label="Previous event">←</button>
+<button id="next" aria-label="Next event">→</button>
+<small id="position"></small>
+</div>
+<div class="lanes"><span></span><span class="a">Session A</span><span class="b">Session B</span><span class="reader">Reader</span></div>
+<div id="events"></div>
+<p id="caption" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="bar"><h2>After two polls</h2><small id="case"></small></div>
+<div class="cards" id="cards"></div>
+<p id="note"></p>
+</section>
+</div>
+<section class="matrix panel">
+<div class="bar"><h2>Compare all runs</h2><small>Delivered IDs · Select a result to inspect</small></div>
+<div id="matrix" class="grid"></div>
+</section>
+<footer><span>Results cover two polls in this recorded run. A missing ID may still arrive later.</span><a href="https://github.com/snopshot26/commitgap">SnopShot · GitHub ↗</a></footer>
+</main>
+<script>
+'use strict';
+const report={"version":1,"runs":[{"strategy":"cursor","restart":false,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[41,42],"delivered":[42],"missing":[41],"duplicates":[],"unexpected":[]},{"strategy":"cursor","restart":true,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[41,42],"delivered":[42],"missing":[41],"duplicates":[],"unexpected":[]},{"strategy":"cursor","restart":false,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"cursor","restart":true,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"memory","restart":false,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[41]}],"committed":[41,42],"delivered":[42,41],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"memory","restart":true,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[41,42],"delivered":[42],"missing":[41],"duplicates":[],"unexpected":[]},{"strategy":"memory","restart":false,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"memory","restart":true,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"ledger","restart":false,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[41]}],"committed":[41,42],"delivered":[42,41],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"ledger","restart":true,"outcome":"commit","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Commit 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[41]}],"committed":[41,42],"delivered":[42,41],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"ledger","restart":false,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Keep running","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]},{"strategy":"ledger","restart":true,"outcome":"rollback","events":[{"lane":"A","message":"Insert 41","ids":[41]},{"lane":"B","message":"Commit 42","ids":[42]},{"lane":"reader","message":"Poll 1","ids":[42]},{"lane":"reader","message":"Restart","ids":[]},{"lane":"A","message":"Roll back 41","ids":[41]},{"lane":"reader","message":"Poll 2","ids":[]}],"committed":[42],"delivered":[42],"missing":[],"duplicates":[],"unexpected":[]}]};
+const runs=report.runs;
+const get=id=>document.getElementById(id);
+const names={cursor:'Cursor', memory:'Memory', ledger:'Ledger', custom:'Custom'};
+const methods={
+  cursor:'Cursor requests IDs above the last ID it saw. Once it sees 42, that query skips 41.',
+  memory:'Memory checks gaps again while the reader stays alive. A restart clears its list of gaps.',
+  ledger:'Ledger records delivered IDs in PostgreSQL. The reader can check for unseen IDs after a restart.',
+  custom:'The custom reader returned the IDs shown in each poll. Compare them with the committed IDs.'
+};
+const strategies=[...new Set(runs.map(r=>r.strategy))];
+const find=(strategy,restart,outcome)=>runs.find(r=>r.strategy===strategy && r.restart===restart && r.outcome===outcome);
+let current=find(strategies.includes('cursor')?'cursor':strategies[0],true,'commit') || runs[0];
+let index=current.events.length-1;
+let timer=null;
+const ids=list=>list?.length?list.join(', '):'None';
+const outcomeName=o=>o==='commit'?'Commit':'Rollback';
+const restartName=r=>r?'Restart':'Keep running';
+function element(tag,text,cls){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+}
+function choice(label,selected,action,cls){
+  const button=element('button',label,cls);
+  button.setAttribute('aria-pressed',String(selected));
+  button.onclick=action;
+  return button;
+}
+function status(run){
+  const issues=['missing','duplicates','unexpected'].filter(key=>run[key]?.length);
+  return element('span',issues.length?issues.map(k=>run[k].length+' '+(k==="duplicates" && run[k].length===1?"duplicate":k)).join(' · '):'Matched',issues.length?'status warn':'status');
+}
+function card(run){
+  const button=choice('',run===current,()=>select(run),'card');
+  button.append(element('strong',outcomeName(run.outcome)),status(run));
+  const list=element('span','','list');
+  for(const key of ['committed','delivered','missing','duplicates','unexpected']){
+    list.append(element('span',key,'term'),element('span',ids(run[key]),'value '+(run[key]?.length && !['committed','delivered'].includes(key)?'warn':'')));
+  }
+  button.append(list);
+  return button;
+}
+function stop(){
+  clearInterval(timer);
+  timer=null;
+}
+function frame(i){
+  index=i;
+  const events=current.events;
+  if(i===events.length-1) stop();
+  get('play').textContent=timer?'Pause':i===events.length-1?'Replay':'Play';
+  if ((i===0 && document.activeElement===get("back")) || (i===events.length-1 && document.activeElement===get("next"))) get("play").focus();
+  get('back').disabled=i===0;
+  get('next').disabled=i===events.length-1;
+  get('position').textContent='Step '+(i+1)+' / '+events.length;
+  Array.from(get('events').children).forEach((button,j)=>{
+    button.setAttribute('aria-current',j===i?'step':'false');
+    button.className=j>i?'event future':'event';
+  });
+  const poll=j=>'The reader returned '+(events[j].ids.length?'IDs '+ids(events[j].ids):'no IDs')+'.';
+  get('caption').textContent=[
+    'Session A inserts 41. Other sessions cannot see it yet.',
+    'Session B commits 42 while 41 is still pending.',
+    poll(2),
+    current.restart?'The reader restarts. Only persisted state survives.':'The same reader continues with its state intact.',
+    current.outcome==='commit'?'41 commits after 42. Both rows are now visible.':'Session A rolls back. The reader should never deliver 41.',
+    poll(5)+(current.missing.length?' Still missing after two polls — '+ids(current.missing)+'.':' No committed IDs are missing.')
+  ][i];
+}
+function jump(i){stop();frame(i)}
+get('play').onclick=()=>{
+  if(timer){jump(index);return}
+  timer=setInterval(()=>frame(index+1),1450);
+  frame(index===current.events.length-1?0:index+1);
+};
+get('back').onclick=()=>jump(index-1);
+get('next').onclick=()=>jump(index+1);
+function select(run){
+  stop();
+  current=run;
+  const active=document.activeElement;
+  const parent=active?.parentElement;
+  const slot=parent?Array.from(parent.children).indexOf(active):-1;
+  const {strategy,restart,outcome}=run;
+  get('strategy').replaceChildren(...strategies.map(s=>choice(names[s],strategy===s,()=>select(find(s,restart,outcome)))));
+  get('restart').replaceChildren(...[false,true].map(r=>choice(restartName(r),restart===r,()=>select(find(strategy,r,outcome)))));
+  get('outcome').replaceChildren(...['commit','rollback'].map(o=>choice(outcomeName(o),outcome===o,()=>select(find(strategy,restart,o)))));
+  get('events').replaceChildren(...run.events.map((event,i)=>{
+    const button=element('button','','event');
+    button.onclick=()=>jump(i);
+    button.append(element('span',String(i+1).padStart(2,'0'),'number'));
+    const poll=i===2 || i===5;
+    const result=poll?' · '+ids(event.ids):'';
+    button.setAttribute('aria-label','Step '+(i+1)+', '+(event.lane==='reader'?'Reader':'Session '+event.lane)+', '+event.message+result);
+    for(const lane of ['A','B','reader']){
+      const node=element('span','','rail');
+      if(lane===event.lane){
+        node.className='node '+lane.toLowerCase();
+        node.textContent=event.message;
+        if(poll) node.append(element('b',ids(event.ids)));
+      }
+      button.append(node);
+    }
+    return button;
+  }));
+  get('case').textContent=names[strategy]+' · '+restartName(restart);
+  get('cards').replaceChildren(...['commit','rollback'].map(o=>card(find(strategy,restart,o))));
+  get('note').textContent=methods[strategy]+' A rollback leaves a gap in the sequence, so 41 is absent from the expected IDs.';
+  const matrix=get('matrix');
+  matrix.replaceChildren(...['Reader','Commit','Rollback'].map(t=>element('div',t,'eyebrow')));
+  for(const s of strategies) for(const r of [false,true]){
+    const label=element('div',names[s],'label');
+    label.append(element('small',restartName(r)));
+    matrix.append(label);
+    for(const o of ['commit','rollback']){
+      const item=find(s,r,o);
+      const button=choice('',item===current,()=>{select(item);get('play').focus();get('strategy').scrollIntoView({block:'start'})},'cell');
+      const result=status(item);
+      button.setAttribute('aria-label',[names[s],restartName(r),outcomeName(o),'Delivered '+ids(item.delivered),result.textContent].join(', '));
+      button.append(element('span',ids(item.delivered)),result);
+      matrix.append(button);
+    }
+  }
+  frame(run.events.length-1);
+  if(slot>=0 && !active.isConnected) parent.children[slot]?.focus({preventScroll:true});
+}
+select(current);
+</script>
+</body>
+</html>
